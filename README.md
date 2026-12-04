@@ -1,4 +1,3 @@
-[README.md](https://github.com/user-attachments/files/35869877/README.md)
 # Tinkers' Armor / 工匠盔甲
 
 > 基于 **Tinkers' Defense（作者：Sir Lance）** 的 GPLv3 修改移植版，**非原作者发布**。

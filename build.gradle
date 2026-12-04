@@ -1,0 +1,5 @@
+plugins {
+    id 'com.gtnewhorizons.gtnhconvention'
+}
+
+ext.modVersion = '0.13.7-P4'

@@ -1,0 +1,34 @@
+Tinkers' Armor (tinkers_armor)
+==============================
+
+This mod is a modified, standalone port of "Tinkers' Defense" for GTNH / 1.7.10.
+
+Upstream work
+-------------
+Tinkers' Defense by Sir Lance (Lance5057)
+  - original source: Tinkers' Defense (1.7.10) and the GTNH fork (1.4.1)
+  - licensed under the GNU General Public License v3.0 (see LICENSE)
+  - this port is a modified version: armor/crest/part-casting systems were
+    re-implemented on a new mod id, and many systems were rewritten.
+  - This port is NOT published or endorsed by the original author.
+
+Tinkers' Construct
+------------------
+Textures under assets/tinker/** are derived from Tinkers' Construct by mDiyo
+and SlimeKnights, licensed under the MIT License.
+The GTNH fork of Tinkers' Construct is licensed under LGPL v3.0 or later.
+
+Modifications
+-------------
+This distribution is a MODIFIED version. Notable changes include:
+  - new mod id (tinkers_armor), rebuilt registries, config, guide book
+  - armor assembly moved to the Tool Forge / Tool Station with custom icons
+  - new armor-only upgrades (protection family, walkers, rebreather, ...)
+  - zweihander / shears / wrench / hookshot reworked
+  - Chinese localization and tooltip replacement layer
+
+License of this port
+--------------------
+GNU General Public License v3.0. Full text in LICENSE.
+Corresponding source is available from the author of this port on request and
+will be published alongside any public release.

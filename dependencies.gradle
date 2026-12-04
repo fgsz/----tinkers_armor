@@ -1,0 +1,13 @@
+dependencies {
+    api('com.github.GTNewHorizons:TinkersConstruct:1.14.14-GTNH:dev')
+
+    // 跨 mod 集成（编译期需要接口，运行期按 @Optional.Interface 自动剥离）
+    compileOnly('thaumcraft:Thaumcraft:1.7.10-4.2.3.5:dev')
+    compileOnly('com.github.GTNewHorizons:BuildCraft:7.1.47:dev') { transitive = false }
+    compileOnly('com.github.GTNewHorizons:Battlegear2:1.4.3:dev') { transitive = false }
+    compileOnly('net.industrial-craft:industrialcraft-2:2.2.828-experimental:api')
+    // 仅用于编译期解析匠魂 Weapon 的父接口，不会打进 jar
+    compileOnly fileTree(dir: 'libs', include: ['*.jar'])
+    compileOnly('com.github.GTNewHorizons:Botania:1.13.6-GTNH:dev') { transitive = false }
+    compileOnly('com.github.GTNewHorizons:BloodMagic:1.8.7:dev') { transitive = false }
+}
