@@ -1,6 +1,176 @@
+# 0.29.68-P4
+
+- 修 0.29.67 的回归：石部件（以及一切熔液名叫 `stone.seared` 之类的非金属）被当成金属挡在部件加工台外，
+  导致连石零件都做不了。现在「焦黑石」「黑曜石」这类匠魂固有液体不再算作熔液，部件加工台恢复
+  木/石/羊毛等非金属；铁/金/铜/钴这些金属仍然只能去浇筑台浇。
+- `/tinkersarmor castcheck` 不再只查「正对着的那一格」：会扫描玩家周围 9×7×9 范围内的所有浇筑台/铸造盆，
+  逐个打印 `slot0 / slot1 / liquid / capacity / recipe(slot0,liquid)`。对着台子执行一次，就能看出
+  液体有没有倒进去、格子里是不是本 mod 的铸模、是不是被倒进了铸造盆。
+
+# 0.29.67-P4
+
+- 部件加工台拒绝金属的判断挪到「材质 id 已经解析出来之后」：整合包里 Iron 自带 MaterialSet，
+  之前的判断压根走不到，所以铁锭照样能削出铁零件。
+- 浇筑诊断加强：
+  - 每个浇筑配方回调都会打一行 `[CC] cast attempt: <mB> <液体> -> <产物>`，倒了却没浇出来时日志里能直接看到；
+  - 往浇筑台/铸造盆里放、取物品会打 `[CC] item inserted / removed`；
+  - `/tinkersarmor castcheck` 追加打印正对着的浇筑台内的槽位与液体。
+
+# 0.29.66-P4
+
+- 修「部件加工台能用铁锭削出铁零件」：模具只接受没有熔液的材料（木/石/羊毛，以及 ExtraTiC 那种
+  本身没有熔液的材质）。凡是能浇的金属（铁/金/铜/钴…）一律回到匠魂原版的规矩——先在浇筑台浇，
+  部件加工台不再认，日志会打一行 `part builder: <材料> has molten metal, use the casting table instead`。
+- 浇筑配方改成「每个材质的每一种熔液都注册」：GTNH 里同一金属可能同时存在匠魂的 `moltenIron`
+  和别的 mod 注册的液体，之前只认第一种，玩家熔到另一种就浇不出来。现在按材质名把所有名字对得上的
+  液体（`moltenX` / `molten.x` / `liquid_x` …）全部登记，日志会打 `casting fluids for Iron: ...`。
+- 启动自检扩展成每种铁系熔液各刷一遍 `cast self-check fluid=... mold=... recipe=... capacity=...`。
+- 新增游戏内诊断命令 `/tinkersarmor castcheck`：手持一个铸模执行，会打印它的物品 ID / meta / NBT、
+  浇筑台里所有以它为模具的配方（液体、用量、产物），以及「铁 576 mB 能不能匹配」——
+  如果手里那个「装甲板铸模」其实不是本 mod 的 armorcast，这条命令会直接显示「没有任何配方」。
+
+# 0.29.65-P4
+
+- 木模（部件加工台模具）现在也能放进浇筑台：
+  - 倒铝黄铜 144 mB / 金 288 mB → 对应形状的铸模（木模不消耗）；
+  - 倒任意液态金属 → 该材质的零件（木模不消耗），等于把「先浇铸模」那一步省掉。
+- 名称区分：部件加工台用的叫「装甲板木模 / 链网木模 / 铆钉木模 / 搭扣木模」，
+  浇筑台用的叫「装甲板铸模 / 链网铸模 / 铆钉铸模 / 搭扣铸模」，两者的提示里都写了正确的放置位置。
+- 启动自检新增木模行：`[tinkers_armor] pattern self-check shape=N recipe=? capacity=?`，
+  与原来的 `cast self-check mold=N ...` 一起，日志里可以直接看出哪条路径没接上。
+
 # 更新日志 / Changelog
 
 版本号规则：`主.次.修订-P阶段`，P1–P6 对应任务书的六个阶段。
+
+## 0.29.64-P4
+- 修 0.29.63 的一个严重回归：0.29.63 里注册浇铸诊断监听器时抛了 `InstantiationException`（监听器写成了内部类），异常把后面的配方注册整段中断，导致**四个铸模的浇筑配方一条都没注册**——这才是「金属够也浇不出来」的真正原因。诊断监听器改成顶层类并加 try/catch，异常再也不会影响配方注册。
+- 增加启动自检：注册完用铁模具回查配方，日志会打 `cast self-check mold=0 recipe=装甲板 capacity=576`；出现 `MISS` 或 `capacity=0` 就说明配方没进浇筑台，便于下次直接定位。
+
+## 0.29.63-P4
+- 四个铸模的浇铸用量改成和部件加工台一致：装甲板 576 mB（4 锭）、链网 360 mB（2.5 锭）、铆钉 144 mB（1 锭）、搭扣 216 mB（1.5 锭）。之前的 1152 / 720 mB 要倒 8 / 5 锭，看上去就是「浇不出来」。
+- 铸模提示里直接写用量：`浇铸用量：%s mB（%s 个锭）`；把模具放进浇铸台时，台子容量也显示成同一个数字。
+- 加浇铸诊断：命中我们的模具并真的浇铸时，日志会打 `[tinkers_armor] casting: <mB> <液体> -> <零件>`；没有这行就是配方没匹配或金属没倒够。
+
+## 0.29.62-P4
+- 铸模改名：`装甲板铸件` 等四个模具改叫 `装甲板铸模`，与匠魂「模具」的叫法统一（en_US 不变）。
+- 修好四个铸模不能浇铸：`ArmorCast` 实现匠魂 `IPattern`，浇铸台容量从固定 144 改成按部件用量算（装甲板 16、链网 10、铆钉/搭扣 2 → 1152 / 720 / 144 mB），装甲板和链网终于能浇满。
+- 部件加工台兼容 ExtraTiC 材质：`PartPattern.fallbackMaterialId` 增加 `IToolPart.getMaterialID` 与矿辞名反查（`ingotSteeleaf` / `gemRuby` / `blockAmethyst` 等 → 对应材质）；有熔融液体的材质走浇铸，没有液体的锭/宝石/块可以直接做出四件部件。
+## 0.29.61-P4
+- 创造模式页签 / NEI 里不再列出「羊毛 胸甲」「羊毛 双手剑」这类假条目：布料（16 色羊毛）材质只用于布料零件，ArmorCore 与各工具类覆盖 uildTool，按材质 ID 段（PartPattern.clothMaterialBase 起 16 个）跳过布料材质 —— 匠魂的 ToolCore.func_150895_a 会遍历 TConstructRegistry.toolMaterials 给每个材质拼样品。
+
+## 0.29.60-P4
+- 还原纹章的染料要求：纹章仍然要「纹章 + 任意染料」一起放进强化槽（染料是配方的一部分，不是装饰）。撤销 0.29.59 里新增的「纹章单放」变体。
+- 保留 0.29.59 的两个健壮性修复：
+  - `ModifierIntExclusive` 扣强化点不再扣成负数（`Modifiers < 0` 会被 `ModifyBuilder` 判定为强化失败、返回空）。
+  - 纹章等级上限判断改读真正的 NBT 键（原来读提示文本，永远取到 0，上限不生效）。
+
+## 0.29.59-P4
+- 修复纹章（Crest）无法使用：
+  - 装配台/锻造台的强化槽里**只放纹章**时找不到配方（旧版每个纹章只登记了「纹章 + 染料」16 种组合，染料是必填的）。现在额外登记了「纹章单放」的变体，染料变成可选换色。
+  - `ModifierIntExclusive.modify` 扣强化点时不再允许扣成负数：匠魂 `ModifyBuilder` 在 `Modifiers < 0` 时会判定强化失败、直接返回空，导致纹章在 0 强化点的装备上静默失效。
+  - 等级上限判断从 `tags.getInteger(tooltipName)` 改为读真正的 NBT 键（原来读的是提示文本，永远取到 0，上限形同虚设）。
+- 纹章效果仍由 `CrestEffects` 处理（羽/镜/传说/暴食/荆棘/血蛭/风/光），四个盔甲槽与主手都会生效。
+
+## 0.29.58-P4
+- 仙人掌荆棘恢复「递增」价格：1 级要 1 组（64 个），1→2 级再要 2 组，2→3 级再要 3 组，3→4 级再要 4 组，4→5 级再要 5 组，升满共 15 组。
+  - 累计阈值 64/192/384/640/960，等级按累计个数判定；2 级以上的追加数量可以跨多次放（强化槽一次最多 2 组）。
+  - 放进强化槽的仙人掌仍然全部消耗（`ToRemove` 按非空材料槽顺序紧凑填写）。
+- 塔盾反伤修复保持：`receiveCanceled = true` + 塔盾完全挡下时补一次 `reflectMelee`，副手塔盾也计入荆棘等级。
+
+## 0.29.57-P4
+- 修正「仙人掌荆棘」的价格与消耗：
+  - 「1 组 = 1 级」：1 组到 1 级、2 组到 2 级、3 组到 3 级……5 组到 5 级，不再按 1+2+3+4+5 递增。
+  - 放进强化槽的仙人掌**全部消耗**（之前 `ToRemove` 按槽位下标填，材料放在第二个槽时会把 0 个当成消耗量，出现「不扣仙人掌也升级」）。
+  - 累计数量记在 `CactusThornsTotal`，等级 = 累计/64；3 级以上可跨多次放（强化槽一次最多 2 组）。
+- 修正塔盾不反伤：塔盾格挡会取消 `LivingAttackEvent`，伤害事件根本不会触发；
+  - 荆棘事件改为 `@SubscribeEvent(receiveCanceled = true)`，挡住以后才被取消的伤害也能反；
+  - 塔盾把攻击完全挡下时（`TowerShieldHandler` 的 `setCanceled` 分支）直接调用 `CactusThornsEvents.reflectMelee` 补一次反伤。
+- 荆棘等级判定加入副手：`xonin.backhand.api.core.BackhandUtils.getOffhandItem`（反射，副手放塔盾也算）。
+
+## 0.29.56-P4
+- 新增「仙人掌荆棘」强化：装配台强化槽里放仙人掌，可强化所有盔甲与塔盾（`CactusThorns`）。
+  - 价格按「每级追加 N 组」：升 1 级要 1 组（64 个），1→2 级再要 2 组，2→3 级要 3 组，3→4 级要 4 组，4→5 级要 5 组，升满共 15 组。强化槽一次最多放 2 组，3 级以上的费用跨多次累积（`CactusThornsProgress`），放满点一次即可。
+  - 不消耗「Modifiers」强化点，否则 2~3 点的盔甲走不到 5 级。
+  - 反伤只对近战直接伤害生效（弹射物/爆炸/火焰/魔法都不反），反伤量 = 等级（1~5 点），取身上各件中的最高等级，不按件数叠加；荆棘反伤本身不会互相弹。
+  - 工具提示动态显示「仙人掌荆棘 Lv.N（已交/下一级需要）」。
+
+## 0.29.55-P4
+- 双手剑隐藏副手时不再清空玩家背包里的副手槽（0.29.54 会让物品栏/副手 HUD 的图标变空）：只清 Backhand 渲染实例的 `itemToRender`（`renderOffhandReturn` 读到 null 且没开 `EmptyOffhand` 就直接返回，不画副手），再给 Battlegear2 塞 `dummyStack`；背包里的副手物品原样保留。
+- 还原时机：HUD 开始绘制前（`RenderGameOverlayEvent.Pre(ALL)`，HIGHEST）先还原 Battlegear 字段，F1 隐藏 HUD 时由客户端 tick END 兜底。
+
+
+## 0.29.54-P4
+- 双手剑隐藏副手（修复 0.29.53 无效）：包里的第一人称副手其实由 Backhand 的 `ItemRendererHooks.renderOffhandReturn` 用一个独立的 ItemRenderer 再画一遍，0.29.53 只掐了 Battlegear2 的 `offHandItemToRender`，所以没效果。现在两条路径同时掐：Battlegear2 的字段塞 `dummyStack`；Backhand 渲染实例的 `itemToRender` 清空、玩家副手槽临时置空，帧末在客户端 tick END 原样还原。init 会打印 `offhand-hide compat: battlegear=? backhand=?` 便于确认。
+
+## 0.29.53-P4
+- 双手剑第一人称手持时尝试隐藏副手物品（只掐了 Battlegear2 路径，实测无效，见 0.29.54）
+
+## 0.29.52-P4
+- 塔盾第一人称「持盾」姿态与「举盾」区分开：以 0.29.51 已可见的格挡姿态为基准，
+  叠加可配置的右下偏移与盾自身旋转（cfg `towerShieldHeldOffsetX/Y/Z`、`towerShieldHeldYaw/Pitch/Roll`，
+  默认 0.30 / -0.45 / 0.05、12° / -18° / 0°），持盾时盾压在身侧、不再和举盾一样挡在正前方
+
+## 0.29.51-P4
+- 二次修复塔盾第一人称「不举盾时看不到盾」：0.29.50 补的姿态顺序不对——Forge 的
+  `renderEquippedItem` 在调用自定义渲染器前还套了一层
+  `T(0,-0.3,0)*S(1.5)*R50y*R335z*T(-0.9375,-0.0625,0)`（`shouldUseRenderHelper` 返回 false 的分支），
+  而原版格挡变换发生在这层之前。现在先撤掉这层外层变换、换成原版格挡姿态、再原样套回去，
+  使「不举盾」的最终矩阵与「举盾」完全一致；并加了一条只打印一次的日志，便于确认第一人称分支是否被调用
+
+## 0.29.50-P4
+- 修复塔盾第一人称「只按右键举盾时才看得到盾，平时像空手」：
+  原版只在 `EnumAction.block` 使用中才补格挡姿态变换，没按右键时我们的固定变换会把盾推出画面。
+  现在非举盾状态也补上同一组姿态变换，持盾时手里始终能看到盾
+
+## 0.29.49-P4
+- 塔盾音效改用 `targaseule-1.7.10-1.P73145.10.jar` 里的两个音效（已复制进本 mod 的 assets，
+  并注册 `assets/tinkers_armor/sounds.json`）：
+  - `tinkers_armor:shield.block`：挡住攻击时播放
+  - `tinkers_armor:shield.whiff`：刚把盾举起来时播放一次
+- 音效与动画/节奏同步：
+  - 抬盾音效只在「刚举起」的那一 tick 响一次，之后按住不放不会重复
+  - 格挡音效按 20 tick（1 秒）窗口节流，和「每秒最多挨一击」同节奏；
+    多只怪围攻时一秒只响一声，不再连成一片
+- 移除原来的 `random.bowhit` / `random.anvil_land` 临时音效（弹反动作保留）
+
+## 0.29.48-P4
+- 塔盾格挡规则改为「每秒最多承受一次攻击」：举盾时 1 秒（20 tick）内只有第一击会真正打实
+  （扣血、扣 1 点耐久、给经验），同一秒内的后续近战/箭矢全部被盾面挡下（只播格挡音效、弹反箭矢）
+- 装配台按钮的塔盾图标换成 `tinkersdefense-1.4.2.38.jar` 里塔盾的分层贴图合成图
+  （`plate + face + edge + binding`，缩放到 16×16 放进图集第 6 行第 1 格）
+- 塔盾说明栏同步新规则
+
+## 0.29.47-P4
+- 塔盾的组装方式写进装配界面：新增锻造台（Tier 2）按钮
+  - 四件：坚韧手柄（上） / 大板（左） / 大板（右） / 铆钉（下），slotType 4 十字排布
+  - 按钮图标用 `tinkers_armor:textures/gui/icons.png` 第 6 行第 1 格（盾牌）
+  - 说明栏列出「需求部件」及位置
+- 顺手修正盔甲按钮的图集：GuiButtonTool 用 `element.domain/texture` 建图集，原来指向
+  `tinker:textures/gui/icons.png`，而匠魂原图第 6 行是空的 → 按钮只有边框没有图标；
+  改为指向我们自己的 `tinkers_armor:textures/gui/icons.png`
+
+## 0.29.46-P4
+- 组装改为**严格按顺序**：删掉两条「四件凑齐就出、不看槽位」的兜底
+  - 工作台无形状配方 `ArmorAssemblyRecipe` 整体移除（含 `RecipeSorter` 注册）
+  - 客户端探针 `GuiSlotProbe.assist()` 移除：它会在 `getMatchingRecipe` 返回 `NULL`（顺序摆错）时
+    直接往成品格塞一件甲，日志证据 `[tinkers_armor] assist wrote ...`
+- 现在盔甲只能在装配台/锻造台按正确槽位顺序拼出；`probe slots` 日志仍在，方便排查
+
+## 0.29.45-P4
+- 新增 ExtraTiC 兼容（`compat/ExtraTiCParts`）：ExtraTiC 把「大板 / 坚韧手柄 / 工具柄 / 煎锅头」
+  注册成独立物品（如 `item.fiery.largeplate`），与匠魂同名部件不是同一个 Item，
+  匠魂 ToolRecipe 按 Item 身份比对 → 玩家从 NEI 拿 ExtraTiC 版零件时配方永远匹配失败（日志实测 `-> NULL`）。
+  现在注册配方时会把 ExtraTiC 的等价零件并进同一条 ToolRecipe，盔甲 13 件与 4 件工具都适用；
+  工作台兜底配方也一并注册了 ExtraTiC 变体。
+- 初始化日志新增一行自检：`[tinkers_armor] ExtraTiC compat: LargePlate -> extra-tic ok | ...`
+
+## 0.29.44-P4
+- 重骑兵胸甲组装配件定为「大板 / 坚韧手柄 / 装甲板 / 链网」（head/handle/accessory/extra），
+  与锻造台 slotType 6 的图标格位对齐；界面上显示为「装甲板 大板 链网 / 坚韧手柄」
+  （格3 左上=装甲板、格1 中上=大板、格4 右上=链网、格2 中下=坚韧手柄）
+- 移除一条重复的胸甲配方（链网打头、且少一块大板），它会用错误的零件拼出胸甲
+- 工作台兜底配方同步为上述角色顺序
 
 ## 0.13.7-P4
 - 内置 `LICENSE`（GPLv3）与 `NOTICE.txt`（来源与署名）
