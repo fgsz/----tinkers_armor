@@ -2,4 +2,21 @@ plugins {
     id 'com.gtnewhorizons.gtnhconvention'
 }
 
-ext.modVersion = '0.29.85-P4'
+ext.modVersion = '0.30.135-P4'
+
+dependencies {
+    // mixin API（仅编译期；运行时由包内 unimixins 提供；离线环境直接引用缓存 jar）
+    compileOnly files('C:/Users/FGSZ/Documents/deepseek-harness/default-workspace/td/gradle-home/caches/modules-2/files-2.1/io.github.legacymoddingmc/unimixins/0.1.23/911712b8ed90d1fc80ed681198e497fe3e07503f/unimixins-0.1.23-dev.jar')
+}
+
+// 离线环境没有 mixin gradle 插件：手动往 MANIFEST 写 tweaker + 配置名，
+// 与包内 targaseule 盾牌 mod 的加载方式一致（FMLCorePluginContainsFMLMod 表示
+// 这个 coremod jar 里还有普通 @Mod，必须加载）。
+jar {
+    manifest {
+        attributes 'TweakClass': 'org.spongepowered.asm.launch.MixinTweaker'
+        attributes 'MixinConfigs': 'mixins.tinkers_armor.json'
+        attributes 'FMLCorePluginContainsFMLMod': 'true'
+        attributes 'ForceLoadAsMod': 'true'
+    }
+}

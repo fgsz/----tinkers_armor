@@ -35,7 +35,7 @@
 
 ## 安装
 
-1. 把 `tinkers_armor.jar` 放进 `mods/`；
+1. 把 `tinkers_armor-x.y.z-P4.jar` 放进 `mods/`；
 2. 确保匠魂（GTNH 版）已在；
 3. 启动游戏，创造模式页签「工匠盔甲」内可查看全部内容。
 
@@ -78,6 +78,37 @@
 ### 薄荷（材质 204/205）
 
 红薄荷 / 绿薄荷，自带熔液与工具材质，可浇铸盔甲零件。
+
+### 手册与指令
+
+订单手册（8 页图文）、`/tinkersarmor`（reloadRenderers / toggleTransparency / toggleDebugMode）。
+
+## 从源码构建
+
+```bash
+# 需要 JDK 17 或 21（GTNH 构建脚本要求）
+export JAVA_HOME=/path/to/jdk21
+./gradlew build
+# 产物：build/libs/tinkers_armor-*.jar
+```
+
+Notes:
+
+- 依赖来自 GTNH Maven。若 `maven.gtnewhorizons.com` 的 HTTPS 在本机不可用，
+  可在 `gradle-home/init.d/` 放一个把仓库改成 HTTP 的 init 脚本（本工程开发时即如此）。
+- 版本号在 `build.gradle` 的 `ext.modVersion` 与 `src/main/resources/mcmod.info` 两处同步修改。
+
+## 目录结构
+
+```
+src/main/java/lance5057/tinkersarmor/
+  armor/          盔甲核心、13 件甲、渲染、事件、强化、零件、方块
+  core/           工具、强化系统、纹章、薄荷、手册、指令
+  client/         客户端渲染、HUD、tooltip 替换
+  proxy/          客户端/服务端代理
+src/main/resources/
+  assets/tinkers_armor/   本模组资源
+  assets/tinker/          覆盖匠魂同名资源的贴图（盔甲层、图标表）
 ```
 
 ## 授权
@@ -92,6 +123,10 @@
 ## 已知限制
 
 | 项 | 状态 |
+|---|---|
+| 双手剑攻击距离 +1 | 未实现（1.7.10 无 `IExtendedReach`，需 ASM） |
+| 双手剑攻速 | 用"挥砍冷却"模拟（`zweihanderSwingTicks`，默认 20 tick） |
+| 副手硬锁 | 未实现（需 Backhand Mixin） |
 | 刀鞘 | WIP，渲染仍用 Tabard 模型 |
 | 钩爪 | WIP，未上装配台 |
 | 护手"神秘"能力 | 未实现（上游也没有） |
